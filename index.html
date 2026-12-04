@@ -47,7 +47,9 @@ pip:{p:'Public IP addresses',s:'Public IP address',ns:'Microsoft.Network/publicI
 nsg:{p:'Network security groups',s:'Network security group',ns:'Microsoft.Network/networkSecurityGroups',pre:'nsg-',re:/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,78}[a-zA-Z0-9_]$/,g:0,i:'🧱'},
 pe:{p:'Private endpoints',s:'Private endpoint',ns:'Microsoft.Network/privateEndpoints',pre:'pe-',re:/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,78}[a-zA-Z0-9_]$/,g:0,i:'🔗'},
 sql:{p:'SQL servers',s:'SQL server',ns:'Microsoft.Sql/servers',pre:'sql-',re:/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/,g:1,i:'🛢'},
-cosmos:{p:'Azure Cosmos DB accounts',s:'Cosmos DB account',ns:'Microsoft.DocumentDB/databaseAccounts',pre:'cosmos-',re:/^[a-z0-9][a-z0-9-]{1,42}[a-z0-9]$/,g:1,i:'🌌'}};
+cosmos:{p:'Azure Cosmos DB accounts',s:'Cosmos DB account',ns:'Microsoft.DocumentDB/databaseAccounts',pre:'cosmos-',re:/^[a-z0-9][a-z0-9-]{1,42}[a-z0-9]$/,g:1,i:'🌌'},
+acr:{p:'Container registries',s:'Container registry',ns:'Microsoft.ContainerRegistry/registries',pre:'cr',re:/^[a-zA-Z0-9]{5,50}$/,g:1,i:'🐳'},
+asp:{p:'App Service plans',s:'App Service plan',ns:'Microsoft.Web/serverfarms',pre:'asp-',re:/^[a-zA-Z0-9-]{1,40}$/,g:0,i:'📐'}};
 const TABS={_:[['ov','Overview'],['log','Activity log'],['iam','Access control (IAM)'],['tag','Tags'],['lock','Locks'],['exp','Export template']],
 vm:[['con','Connect'],['net','Networking'],['dsk','Disks'],['size','Size'],['cfg','Configuration'],['ext','Extensions'],['idn','Identity']],
 st:[['ct','Containers'],['key','Access keys'],['sas','Shared access signature'],['scfg','Configuration'],['snet','Networking'],['pec','Private endpoint connections'],['dp','Data protection'],['life','Lifecycle management']],
@@ -57,6 +59,8 @@ app:[['cfg','Configuration'],['gen','General settings'],['scale','Scale up'],['s
 nic:[['ipc','IP configurations'],['nsgt','Network security group'],['eff','Effective security rules']],
 pip:[['pcfg','Configuration']],nsg:[['in','Inbound security rules'],['out','Outbound security rules'],['asn','Associated resources']],pe:[['dnsc','DNS configuration']],
 sql:[['dbs','Databases'],['qe','Query editor'],['snet','Networking'],['sec','Security'],['aad','Microsoft Entra ID'],['pec','Private endpoint connections'],['cs','Connection strings'],['ddb','Deleted databases']],
+acr:[['repos','Repositories'],['keys','Access keys'],['cfg','Configuration'],['net','Networking'],['geo','Geo-replications'],['pec','Private endpoint connections']],
+asp:[['apps','Apps'],['scale','Scale up'],['sout','Scale out']],
 cosmos:[['data','Data Explorer'],['rep','Replicate data globally'],['cons','Default consistency'],['keys','Keys'],['snet','Networking'],['bk','Backup & restore'],['pec','Private endpoint connections']]};
 const LOC=['eastus','westeurope','uaenorth','centralindia','southeastasia'],ROLES=['Owner','Contributor','Reader','Storage Blob Data Owner','Storage Blob Data Contributor','Storage Blob Data Reader','Key Vault Administrator','Key Vault Secrets Officer','Key Vault Secrets User','Cosmos DB Built-in Data Reader','Cosmos DB Built-in Data Contributor'];
 const SIZES=['Standard_B1s','Standard_B2s','Standard_D2s_v5','Standard_D4s_v5','Standard_E4s_v5'];
@@ -169,9 +173,9 @@ const h=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.
 const MAXD={Standard_B1s:2,Standard_B2s:4,Standard_D2s_v5:4,Standard_D4s_v5:8,Standard_E4s_v5:8};
 const PLAN={F1:{max:1,slots:0,dom:0,aon:0},B1:{max:3,slots:0,dom:1,aon:1},S1:{max:10,slots:5,dom:1,aon:1},P1v3:{max:30,slots:20,dom:1,aon:1}};
 const EXT=['CustomScriptExtension','AzureMonitorAgent','DependencyAgent','AzureDiskEncryption'],TIERS=['Hot','Cool','Cold','Archive'],DSK=['Standard_LRS','StandardSSD_LRS','Premium_LRS'];
-const KPERM=['Get','List','Set','Delete','Recover','Purge'],RT=['node|20-lts','node|18-lts','python|3.12','python|3.11','dotnet|8.0'],SE={st:'Microsoft.Storage',kv:'Microsoft.KeyVault',sql:'Microsoft.Sql',cosmos:'Microsoft.AzureCosmosDB'};
-const GID={st:['blob','file','queue','table','dfs','web'],kv:['vault'],app:['sites'],sql:['sqlServer'],cosmos:['Sql','MongoDB']};
-const ZONE={blob:'privatelink.blob.core.windows.net',file:'privatelink.file.core.windows.net',queue:'privatelink.queue.core.windows.net',table:'privatelink.table.core.windows.net',dfs:'privatelink.dfs.core.windows.net',web:'privatelink.web.core.windows.net',sqlServer:'privatelink.database.windows.net',Sql:'privatelink.documents.azure.com',MongoDB:'privatelink.mongo.cosmos.azure.com',vault:'privatelink.vaultcore.azure.net',sites:'privatelink.azurewebsites.net'};
+const KPERM=['Get','List','Set','Delete','Recover','Purge'],RT=['node|20-lts','node|18-lts','python|3.12','python|3.11','dotnet|8.0'],SE={st:'Microsoft.Storage',kv:'Microsoft.KeyVault',sql:'Microsoft.Sql',cosmos:'Microsoft.AzureCosmosDB',acr:'Microsoft.ContainerRegistry'};
+const GID={st:['blob','file','queue','table','dfs','web'],kv:['vault'],app:['sites'],sql:['sqlServer'],cosmos:['Sql','MongoDB'],acr:['registry']};
+const ZONE={blob:'privatelink.blob.core.windows.net',file:'privatelink.file.core.windows.net',queue:'privatelink.queue.core.windows.net',table:'privatelink.table.core.windows.net',dfs:'privatelink.dfs.core.windows.net',web:'privatelink.web.core.windows.net',sqlServer:'privatelink.database.windows.net',registry:'privatelink.azurecr.io',Sql:'privatelink.documents.azure.com',MongoDB:'privatelink.mongo.cosmos.azure.com',vault:'privatelink.vaultcore.azure.net',sites:'privatelink.azurewebsites.net'};
 /* key vault */
 const secCur=s=>s.versions[s.versions.length-1];
 function secSet(v,n,val){const s=v.p.secrets[n]||(v.p.secrets[n]={enabled:true,versions:[]});s.versions.push({id:h(n+val+Date.now()+rnd(1e6)).slice(0,16),value:val,at:Date.now()});return s}
@@ -213,6 +217,7 @@ function peP(n,g,l,o){if(!o.vnet)return'az: error: the following arguments are r
  const tg=S.res.find(r=>GID[r.t]&&r.n==o.target&&(!o.ttype||r.t==o.ttype));if(!tg)return`(ResourceNotFound) Target resource '${o.target}' (storage account, key vault or web app) was not found.`;
  const gid=o.group||GID[tg.t][0];if(!GID[tg.t].includes(gid))return`(PrivateLinkServiceConnectionGroupIdInvalid) Group id '${gid}' is not valid for ${D[tg.t].s.toLowerCase()} '${tg.n}'. Valid: ${GID[tg.t].join(', ')}.`;
  if(tg.t=='cosmos'&&((tg.p.api=='MongoDB')!=(gid=='MongoDB')))return`(PrivateLinkServiceConnectionGroupIdInvalid) Group id '${gid}' does not match the account API (${tg.p.api}); use '${tg.p.api=='MongoDB'?'MongoDB':'Sql'}'.`;
+ if(tg.t=='acr'&&tg.p.sku!='Premium')return'(PrivateEndpointNotSupported) Container registry private endpoints require the Premium SKU.';
  if(tg.t=='app'&&tg.p.plan=='F1')return'(PrivateEndpointNotSupported) App Service private endpoints require the Basic tier or higher.';
  const ipv=allocIp(vn,sn);if(!ipv)return`(SubnetIsFull) Subnet '${sn}' has no free IP addresses.`;
  return{vnet:vn.n,subnet:sn,privateIp:ipv,target:{t:tg.t,n:tg.n,g:tg.g},group:gid,state:'Approved'}}
@@ -298,7 +303,7 @@ function cosPrimary(a,nm){const x=a.p.regions.find(y=>y.n==nm);if(!x)return`(Not
 function cosBackup(a,type,interval,ret,tier){const b=a.p.backup;if(type=='Continuous'){if(![7,30].includes(+tier||7))return'(BadRequest) Continuous backup tier must be 7 or 30 days.';a.p.backup={type:'Continuous',days:+tier||7};return''}if(b.type=='Continuous')return'(BadRequest) An account cannot be moved from continuous back to periodic backup.';interval=+interval||b.interval;ret=+ret||b.ret;if(!(interval>=60&&interval<=1440))return'(BadRequest) The backup interval must be 60-1440 minutes.';if(!(ret>=8&&ret<=720))return'(BadRequest) Backup retention must be 8-720 hours.';if(ret<2*interval/60)return'(BadRequest) Retention must be at least twice the backup interval.';a.p.backup={...b,type:'Periodic',interval,ret};return''}
 const cosKeyName=['primary','secondary','primaryReadonly','secondaryReadonly'];
 
-const SERV=['Microsoft.Storage','Microsoft.KeyVault','Microsoft.Web','Microsoft.Sql','Microsoft.AzureCosmosDB'];
+const SERV=['Microsoft.Storage','Microsoft.KeyVault','Microsoft.Web','Microsoft.Sql','Microsoft.AzureCosmosDB','Microsoft.ContainerRegistry'];
 /* ---- v7 org: tenant, directory, management groups, subscriptions, RBAC ---- */
 const TENANT_ID='7c1e5a90-2b44-4f1d-9d3e-a1b2c3d4e5f6';
 const ROLEDEF={Owner:{d:'Full access to manage all resources, including assigning roles.',w:1,r:1},Contributor:{d:'Full access to manage all resources, but cannot assign roles.',w:1},Reader:{d:'View all resources, but make no changes.'},'User Access Administrator':{d:'Manage user access to Azure resources.',r:1}};
@@ -349,6 +354,33 @@ function subEnable(k){return subSet(k,s=>{if(s.state!='Disabled')return`(Subscri
 function subDelete(k){return subSet(k,s=>{if(s.state!='Disabled')return'(SubscriptionNotDisabled) Cancel the subscription before deleting it.';const gs=S.rg.filter(g=>g.sub==s.id).map(g=>g.n);S.res.filter(r=>gs.includes(r.g)&&r.t=='kv').forEach(kvSoft);S.res=S.res.filter(r=>!gs.includes(r.g));S.rg=S.rg.filter(g=>g.sub!=s.id);S.iam=S.iam.filter(a=>!a.scope.startsWith(subScope(s.id)));S.subs=S.subs.filter(x=>x!==s);log(`Deleted subscription '${s.name}'`,s.name);save()})}
 function orgInit(){S.org=S.org||{tenant:{name:'Azore Directory',domain:'azore.local',id:TENANT_ID}};S.mgs=S.mgs||[{id:TENANT_ID,name:'Tenant Root Group',parent:null}];S.subs=S.subs||[{id:SID,name:'Azore Subscription 1',mg:TENANT_ID,state:'Enabled',offer:'Pay-As-You-Go',at:Date.now()}];S.cur=S.cur||SID;S.dmg=S.dmg||TENANT_ID;S.dir=S.dir||{users:[{upn:USER,name:'Abish Packya P',type:'Member',enabled:true}],groups:[]};S.rg.forEach(g=>g.sub=g.sub||SID);if(!S.seeded){S.iam.push({scope:mgScope(TENANT_ID),who:USER,role:'Owner'});S.seeded=1}}
 orgInit();
+/* ---- v8: App Service plans, ACR, Automation, Recovery Services ---- */
+const aspOf=a=>find('asp',a.p.asp,a.g),aspApps=pl=>S.res.filter(r=>r.t=='app'&&r.g==pl.g&&r.p.asp==pl.n);
+function aspSync(pl){aspApps(pl).forEach(a=>{a.p.plan=pl.p.sku;a.p.instances=pl.p.instances})}
+function aspScale(pl,sku,inst){if(!pl)return'(ResourceNotFound) App Service plan not found.';const t=sku||pl.p.sku,n=PLAN[t];if(!n)return`(InvalidParameter) Unknown SKU '${sku}'. Available: ${Object.keys(PLAN).join(', ')}.`;const apps=aspApps(pl),k=inst==null||inst===''?pl.p.instances:+inst;
+ if(!(k>=1&&k<=n.max))return`(BadRequest) The ${t} tier supports 1-${n.max} instances.`;
+ if(t!=pl.p.sku){if(t=='F1'&&apps.length>10)return'(Conflict) The Free (F1) plan supports at most 10 apps.';for(const a of apps){const p=a.p;if(p.slots.length>n.slots)return`(Conflict) The ${t} tier supports ${n.slots} deployment slots; delete slots first (app '${a.n}').`;if(p.domains.length&&!n.dom)return`(Conflict) Custom domains are not supported on the Free tier; remove them first (app '${a.n}').`;if(p.alwaysOn&&!n.aon)return`(Conflict) Disable Always On before moving to this tier (app '${a.n}').`}pl.p.sku=t}
+ pl.p.instances=k;aspSync(pl);log(`Scaled plan '${pl.n}' to ${pl.p.sku} x${k}`,pl.n,pl.g);return''}
+function appPlan(n,g,l,o){const rt=o.rt||'node|20-lts';
+ if(o.asp){const pl=find('asp',o.asp,g);if(!pl)return`(ResourceNotFound) App Service plan '${o.asp}' not found in resource group '${g}'.`;if(pl.l!=l)return`(LinkedInvalidPropertyId) The web app (${l}) must be in the same region as its App Service plan '${pl.n}' (${pl.l}).`;if(rt.startsWith('python')&&pl.p.os=='Windows')return'(BadRequest) Python apps require a Linux App Service plan.';if(pl.p.sku=='F1'&&aspApps(pl).length>=10)return'(Conflict) The Free (F1) plan supports at most 10 apps.';return{name:pl.n,sku:pl.p.sku,inst:pl.p.instances}}
+ const nm='asp-'+n.replace(/^app-/,''),sku=o.sku||'B1';if(!PLAN[sku])return`(InvalidParameter) Unknown App Service SKU '${sku}'. Available: ${Object.keys(PLAN).join(', ')}.`;if(find('asp',nm,g))return`(Conflict) Cannot auto-create App Service plan '${nm}': it already exists in '${g}'. Use --plan to attach to it.`;
+ put('asp',nm,g,l,{sku,os:'Linux',instances:1,zr:false});return{name:nm,sku,inst:1}}
+/* ---- Azure Container Registry ---- */
+ROLES.push('AcrPull','AcrPush','AcrDelete');Object.assign(ROLEDEF,{AcrPull:{d:'Pull artifacts from a container registry.'},AcrPush:{d:'Push and pull artifacts to a container registry.'},AcrDelete:{d:'Delete artifacts from a container registry.'}});
+const ACRSKU={Basic:{gb:10},Standard:{gb:100},Premium:{gb:500,prem:1}};
+const imgSize=src=>20+parseInt(h(src).slice(0,4),16)%380,digest=s=>'sha256:'+h(s)+h(s+'1')+h(s+'2')+h(s+'3');
+const acrUsed=r=>Object.values(r.p.repos).reduce((a,rp)=>a+Object.values(rp).reduce((b,t)=>b+t.size,0),0);
+function acrAuth(r,op,f){if(!netOk(r.p))return FW;if(f.username){if(!(r.p.admin&&f.username==r.n&&r.p.pwd.includes(f.password)))return'(UNAUTHORIZED) Invalid username or password (is the admin user enabled?).';return op=='delete'?'(DENIED) The admin user cannot delete artifacts; use an identity with the AcrDelete role.':''}
+ const R=rolesFor(USER,r),all=R.includes('Owner')||R.includes('Contributor'),ok=op=='pull'?all||R.includes('AcrPull')||R.includes('AcrPush'):op=='push'?all||R.includes('AcrPush'):all||R.includes('AcrDelete');return ok?'':`(DENIED) The signed-in identity does not have the required role (${op=='pull'?'AcrPull':op=='push'?'AcrPush':'AcrDelete'}) on registry '${r.n}'.`}
+function acrImport(r,src,image){const m=/^(?:[\w.-]+(?::\d+)?\/)?([a-z0-9]+(?:[._-][a-z0-9]+)*(?:\/[a-z0-9]+(?:[._-][a-z0-9]+)*)*)(?::([\w][\w.-]{0,127}))?$/.exec((src||'').replace(/^(docker\.io|mcr\.microsoft\.com|ghcr\.io)\//,''));if(!m)return`(InvalidSource) '${src}' is not a valid image reference.`;
+ const im=/^([a-z0-9]+(?:[._-][a-z0-9]+)*(?:\/[a-z0-9]+(?:[._-][a-z0-9]+)*)*)(?::([\w][\w.-]{0,127}))?$/.exec(image||(m[1]+':'+(m[2]||'latest')));if(!im)return`(InvalidImage) '${image}' is not a valid repository:tag (repository names must be lowercase).`;
+ const repo=im[1],tag=im[2]||'latest',size=imgSize(src),used=acrUsed(r),old=(r.p.repos[repo]||{})[tag];if(used-(old?old.size:0)+size>ACRSKU[r.p.sku].gb*1024)return`(StorageQuotaExceeded) Importing ${size} MB would exceed the ${r.p.sku} storage quota of ${ACRSKU[r.p.sku].gb} GB. Upgrade the SKU or delete images.`;
+ (r.p.repos[repo]=r.p.repos[repo]||{})[tag]={size,digest:digest(src+tag),at:Date.now(),src};log(`Imported ${repo}:${tag}`,r.n,r.g);save();return''}
+function acrDelete(r,repo,tag){const rp=r.p.repos[repo];if(!rp)return`(NAME_UNKNOWN) Repository '${repo}' not found.`;if(tag){if(!rp[tag])return`(MANIFEST_UNKNOWN) Tag '${repo}:${tag}' not found.`;delete rp[tag];if(!Object.keys(rp).length)delete r.p.repos[repo]}else delete r.p.repos[repo];log(`Deleted ${repo}${tag?':'+tag:''}`,r.n,r.g);save();return''}
+function acrSku(r,sku){const k=ACRSKU[sku];if(!k)return`(InvalidParameter) SKU must be Basic, Standard or Premium.`;const p=r.p;if(!k.prem){if(p.replicas.length)return'(Conflict) Remove geo-replications before downgrading from Premium.';if(S.res.some(x=>x.t=='pe'&&x.p.target.t=='acr'&&x.p.target.n==r.n))return'(Conflict) Delete private endpoints before downgrading from Premium.';if(p.ipRules.length||p.vnetRules.length||p.pub!='All')return'(Conflict) Remove network rules and re-enable public access before downgrading from Premium.';if(p.zr)return'(Conflict) Disable zone redundancy before downgrading.'}
+ if(acrUsed(r)>k.gb*1024)return`(StorageQuotaExceeded) Current usage exceeds the ${sku} quota of ${k.gb} GB.`;if(sku=='Basic'&&p.anon)return'(Conflict) Disable anonymous pull before downgrading to Basic.';p.sku=sku;log(`SKU changed to ${sku}`,r.n,r.g);return''}
+function acrRep(r,loc,add){const p=r.p;if(!ACRSKU[p.sku].prem)return'(Conflict) Geo-replication requires the Premium SKU.';if(add){if(!LOC.includes(loc))return`(InvalidParameter) Unknown region '${loc}'. Available: ${LOC.join(', ')}.`;if(loc==r.l)return'(Conflict) The registry home region cannot be added as a replica.';if(p.replicas.includes(loc))return`(Conflict) A replica in '${loc}' already exists.`;p.replicas.push(loc)}else{if(!p.replicas.includes(loc))return`(NotFound) No replica in '${loc}'.`;p.replicas=p.replicas.filter(x=>x!=loc)}save();return''}
+const acrPrem=(r,what)=>ACRSKU[r.p.sku].prem?'':`(Conflict) ${what} requires the Premium SKU (current: ${r.p.sku}).`;
 
 function vname(t,n,g,self){
  const d=D[t];if(t=='kv'&&S.kvd.some(x=>x.r.n.toLowerCase()==(n||'').toLowerCase()))return`(ConflictError) Vault name '${n}' is in a soft-deleted state. Recover or purge it first.`;if(!d.re.test(n||''))return`(InvalidResourceName) The resource name '${n}' is invalid for ${d.s}.`+(t=='st'?' Use 3-24 lowercase letters and numbers only.':t=='kv'?' Use 3-24 letters, numbers, hyphens; start with a letter.':'');
@@ -370,7 +402,9 @@ function dflt(t,n,o){return{
  st:{sku:o.sku||'Standard_LRS',kind:'StorageV2',tier:o.tier||'Hot',tls:o.tls||'TLS1_2',https:o.https!='false',anon:o.anon!='false',sharedKey:o.sk!='false',pub:'All',ipRules:[],vnetRules:[],soft:{on:true,days:7},deleted:[],life:[],containers:{},keys:[key(),key()]},
  vn:{space:o.space||'10.0.0.0/16',subnets:[{name:o.sn||'default',prefix:o.sp||defSp(o.space||'10.0.0.0/16'),nsg:'',se:[]}],dns:{mode:'default',servers:[]},peerings:[]},
  kv:{sku:o.sku||'standard',uri:`https://${n}.vault.azure.net/`,secrets:{},policies:[{who:USER,perms:['Get','List','Set','Delete','Recover']}],rbac:o.rbac=='true',pub:'All',ipRules:[],vnetRules:[],softDays:+o.days||90,purgeProt:o.purge=='true'},
- app:{runtime:o.rt||'node|20-lts',plan:o.sku||'B1',state:'Running',url:`https://${n}.azurewebsites.net`,settings:{},https:false,alwaysOn:false,tls:'1.2',ftp:'AllAllowed',instances:1,slots:[],ver:'v1',domains:[],identity:''},
+ app:{runtime:o.rt||'node|20-lts',plan:o.sku||'B1',state:'Running',url:`https://${n}.azurewebsites.net`,settings:{},https:false,alwaysOn:false,tls:'1.2',ftp:'AllAllowed',instances:1,slots:[],ver:'v1',domains:[],identity:'',asp:''},
+ acr:{sku:o.sku||'Basic',admin:o.admin=='true',pwd:[key(),key()],pub:'All',ipRules:[],vnetRules:[],repos:{},replicas:[],zr:!!o.zr,anon:false},
+ asp:{sku:o.sku||'B1',os:o.os||'Linux',instances:+o.inst||1,zr:false},
  sql:{login:o.login,pwd:o.pwd,ver:'12.0',tls:o.tls||'1.2',pub:'Selected',ipRules:[],vnetRules:[],azure:false,audit:false,aad:'',aadOnly:false,dbs:{},deleted:[]},cosmos:{},
  nic:{},pip:{sku:'Standard',alloc:'Static',address:ip(),nic:'',idle:4,dns:''},nsg:{rules:[]},pe:{}}[t]}
 function mk(t,n,g,l,o={},tg={}){
@@ -384,11 +418,15 @@ function mk(t,n,g,l,o={},tg={}){
  if(t=='pip'&&o.sku&&o.sku!='Standard')return'(SkuNotSupported) Only Standard SKU public IP addresses are supported (Basic SKU was retired).';
  if(t=='st'){if(!['Standard_LRS','Standard_GRS','Standard_ZRS','Standard_GZRS','Premium_LRS','Premium_ZRS'].includes(o.sku||'Standard_LRS'))return`(InvalidSku) '${o.sku}' is not a valid storage SKU.`;if(o.tier&&!['Hot','Cool'].includes(o.tier))return'(InvalidParameter) Access tier must be Hot or Cool.';if(o.tls&&!['TLS1_0','TLS1_1','TLS1_2'].includes(o.tls))return'(InvalidParameter) Invalid minimum TLS version.'}
  if(t=='kv'&&o.days&&!(+o.days>=7&&+o.days<=90))return'(BadRequest) Soft-delete retention must be between 7 and 90 days.';
+ if(t=='acr'&&!ACRSKU[o.sku||'Basic'])return`(InvalidParameter) SKU must be Basic, Standard or Premium.`;
+ if(t=='acr'&&o.zr&&(o.sku||'Basic')!='Premium')return'(Conflict) Zone redundancy requires the Premium SKU.';
+ if(t=='asp'){if(!PLAN[o.sku||'B1'])return`(InvalidParameter) Unknown App Service SKU '${o.sku}'. Available: ${Object.keys(PLAN).join(', ')}.`;if(!['Linux','Windows'].includes(o.os||'Linux'))return'(InvalidParameter) OS must be Linux or Windows.';if(o.inst&&!(+o.inst>=1&&+o.inst<=PLAN[o.sku||'B1'].max))return`(BadRequest) The ${o.sku||'B1'} tier supports 1-${PLAN[o.sku||'B1'].max} instances.`}
  if(t=='app'&&o.sku&&!PLAN[o.sku])return`(InvalidParameter) Unknown App Service SKU '${o.sku}'. Available: ${Object.keys(PLAN).join(', ')}.`;
  if(t=='vn'){const sp=o.space||'10.0.0.0/16';if(!cidr(sp))return`(InvalidCIDRNotation) The address space '${sp}' is not a valid CIDR (host bits must be zero).`;const e2=chkSubnet({n,p:{space:sp,subnets:[]}},o.sn||'default',o.sp||defSp(sp));if(e2)return e2}
  if(t=='sql'){const e3=sqlLoginOk(o.login)||pwOk(o.login,o.pwd)||(o.tls&&!['1.0','1.1','1.2'].includes(o.tls)?'(InvalidParameterValue) Minimum TLS must be 1.0, 1.1 or 1.2.':'');if(e3)return e3}
  let p=dflt(t,n,o);
  if(t=='cosmos'){const x=cosmosP(n,l,o);if(typeof x=='string')return x;p=x}
+ if(t=='app'){const x=appPlan(n,g,l,o);if(typeof x=='string')return x;p.asp=x.name;p.plan=x.sku;p.instances=x.inst}
  if(t=='vm'){const q=quota(l,o.size||'Standard_B2s');if(q)return q;const v=vmNet(n,g,l,o);if(v[0]=='(')return v;p.nic=v}
  if(t=='nic'){const x=nicP(n,g,l,o);if(typeof x=='string')return x;p=x}
  if(t=='pe'){const x=peP(n,g,l,o);if(typeof x=='string')return x;p=x}
@@ -402,6 +440,7 @@ const delR=r=>{const ae=authzErr('write',r);if(ae)return ae;const l=lockOf(r);if
  if(r.t=='nic'&&p.vm)return`(NicInUse) Network interface ${id} is used by existing resource '${p.vm}'. In order to delete the network interface, it must be dissociated from the resource.`;
  if(r.t=='pip'&&p.nic)return`(PublicIPAddressCannotBeDeleted) Public IP address ${id} is in use by network interface '${p.nic}' and cannot be deleted. Dissociate it first.`;
  if(r.t=='nsg'&&nsgUsers(r).length)return`(InUseNetworkSecurityGroupCannotBeDeleted) Network security group ${id} is in use by ${nsgUsers(r).join(', ')} and cannot be deleted.`;
+ if(r.t=='asp'&&aspApps(r).length)return`(Conflict) Cannot delete App Service plan ${id} because it still hosts ${aspApps(r).length} app(s). Delete or move the apps first.`;
  if(r.t=='vm'){const x=find('nic',p.nic,r.g);if(x)x.p.vm=''}
  if(r.t=='nic'&&p.pip){const x=find('pip',p.pip,r.g);if(x)x.p.nic=''}
  if(r.t=='kv')kvSoft(r);
@@ -493,7 +532,7 @@ function cli(line){
   if(c=='lock list')return fmt([{Name:x.lockName||'',Level:x.lock||'none'}],o);
   if(c=='lock create'){if(!['CanNotDelete','ReadOnly'].includes(f['lock-type']))return E('(InvalidLockLevel) --lock-type must be CanNotDelete or ReadOnly.');x.lock=f['lock-type'];x.lockName=n;log(`Lock '${n}' (${x.lock}) created`,x.n,g);save();return J({name:n,level:x.lock})}
   x.lock='';save();return''}
- const M={'vm':'vm','storage account':'st','network vnet':'vn','keyvault':'kv','webapp':'app','network nic':'nic','network public-ip':'pip','network nsg':'nsg','network private-endpoint':'pe','sql server':'sql','cosmosdb':'cosmos'};
+ const M={'vm':'vm','storage account':'st','network vnet':'vn','keyvault':'kv','webapp':'app','network nic':'nic','network public-ip':'pip','network nsg':'nsg','network private-endpoint':'pe','sql server':'sql','cosmosdb':'cosmos','appservice plan':'asp','acr':'acr'};
  const find2=(t,nm)=>find(t,nm,g);
  /* ----- networking sub-resources ----- */
  if((v=sub('network vnet peering'))){const e=needRG()||req('vnet-name');if(e)return e;const vn=find2('vn',f['vnet-name']);if(!vn)return E(`(ResourceNotFound) Virtual network '${f['vnet-name']}' not found.`);
@@ -593,10 +632,7 @@ function cli(line){
   const sl=p.slots.find(x=>x.name==f.slot);if(!sl)return E(`(ResourceNotFound) Slot '${f.slot}' not found.`);
   if(v=='delete'){p.slots=p.slots.filter(x=>x!==sl);save();return''}
   if(v=='swap'){AC.swap(r,p,f.slot);save();return J({production:p.ver,[f.slot]:sl.ver})}}
- if(c=='webapp scale'||c=='appservice plan update'){const e=needRG()||req('name');if(e)return e;const r=find2('app',n);if(!r)return nf('app',n);const p=r.p;
-  if(f.sku){const m=AC.sku(r,p,f.sku);if(m)return E(m)}
-  const cnt=f['instance-count']||f['number-of-workers'];if(cnt){const pl=PLAN[p.plan],k=+cnt;if(!(k>=1&&k<=pl.max))return E(`(BadRequest) The ${p.plan} tier supports 1-${pl.max} instances.`);p.instances=k}
-  save();return J({sku:p.plan,instances:p.instances})}
+ if(c=='webapp scale'||c=='appservice plan update'){const e=needRG()||req('name');if(e)return e;const pl0=find2('asp',n),r=pl0?null:find2('app',n);if(!pl0&&!r)return nf('asp',n);const pl=pl0||aspOf(r),m=aspScale(pl,f.sku,f['instance-count']||f['number-of-workers']);if(m)return E(m);return J({plan:pl.n,sku:pl.p.sku,instances:pl.p.instances})}
  if(c=='webapp update'||c=='webapp config set'){const e=needRG()||req('name');if(e)return e;const r=find2('app',n);if(!r)return nf('app',n);const p=r.p;
   if(f['https-only']!==undefined)p.https=bool(f['https-only']);
   if(f['always-on']!==undefined){if(bool(f['always-on'])&&!PLAN[p.plan].aon)return E('(BadRequest) Always On is not supported on the Free pricing tier.');p.alwaysOn=bool(f['always-on'])}
@@ -673,11 +709,31 @@ function cli(line){
   if(!n)return req('name');
   if(v=='create'){const m=cosCt(a,db,n,f['partition-key-path'],f['max-throughput']?'auto':f.throughput?'manual':undefined,+(f['max-throughput']||f.throughput)||undefined,f.ttl!==undefined?+f.ttl:null);save();return m?E(m):J({id:n,partitionKey:f['partition-key-path']})}
   if(v=='delete'){if(a.p.dbs[db])delete a.p.dbs[db].containers[n];save();return''}}
+ /* ----- ACR ----- */
+ const acrOf=nm=>S.res.find(r=>r.t=='acr'&&r.n==nm),acrNeed=()=>{const nm=f.name||n||f.registry;if(!nm)return{e:req('name')};const a=acrOf(nm);return a?{a}:{e:E(`(ResourceNotFound) The registry '${nm}' was not found.`)}};
+ if(c=='acr check-name'){const x=n||f.name;return J(/^[a-zA-Z0-9]{5,50}$/.test(x||'')?(acrOf(x)?{nameAvailable:false,reason:'AlreadyExists'}:{nameAvailable:true}):{nameAvailable:false,reason:'Invalid',message:'Registry names must be 5-50 alphanumeric characters.'})}
+ if(c=='acr login'){const{a,e}=acrNeed();if(e)return e;const m=acrAuth(a,'pull',f);return m?E(m):f['expose-token']?J({accessToken:h(a.n+Date.now()),loginServer:a.n+'.azurecr.io'}):'Login Succeeded'}
+ if((v=sub('acr credential'))){const{a,e}=acrNeed();if(e)return e;if(!a.p.admin)return E('(Forbidden) Admin user is disabled. Enable it with: az acr update -n NAME --admin-enabled true');if(v=='renew'){const i=f['password-name']=='password2'?1:0;a.p.pwd[i]=key();save()}return J({username:a.n,passwords:a.p.pwd.map((x,i)=>({name:'password'+(i?2:''),value:x}))})}
+ if((v=sub('acr repository'))){const{a,e}=acrNeed();if(e)return e;const au=op=>acrAuth(a,op,f);const [rp,tg0]=(f.image||'').split(':'),repo=f.repository||rp;
+  if(v=='list'){const m=au('pull');if(m)return E(m);return J(Object.keys(a.p.repos))}
+  if(v=='show-tags'){const m=au('pull');if(m)return E(m);const R0=a.p.repos[repo];return R0?(f.detail?fmt(Object.keys(R0).map(t=>({Tag:t,SizeMB:R0[t].size,Digest:R0[t].digest.slice(0,19)})),o):J(Object.keys(R0))):E(`(NAME_UNKNOWN) repository name not known to registry: ${repo}`)}
+  if(v=='show'){const m=au('pull');if(m)return E(m);const t0=a.p.repos[repo]&&a.p.repos[repo][tg0||'latest'];return t0?J({repository:repo,tag:tg0||'latest',...t0}):E('(MANIFEST_UNKNOWN) manifest unknown')}
+  if(v=='delete'){const m=au('delete');if(m)return E(m);const x=acrDelete(a,repo,tg0);return x?E(x):''}}
+ if(c=='acr import'){const{a,e}=acrNeed();if(e)return e;const r2=req('source');if(r2)return r2;const m=acrAuth(a,'push',f);if(m)return E(m);const x=acrImport(a,f.source,f.image);return x?E(x):J({imported:f.image||f.source,sizeMB:imgSize(f.source)})}
+ if((v=sub('acr replication'))){const{a,e}=acrNeed();if(e)return e;const loc=f.location||n;if(v=='list')return J(a.p.replicas.map(x=>({location:x,status:'Ready'})));const x=acrRep(a,loc,v=='create');return x?E(x):''}
+ if((v=sub('acr network-rule'))){const{a,e}=acrNeed();if(e)return e;if(v=='list')return J({defaultAction:a.p.pub=='All'?'Allow':'Deny',ipRules:a.p.ipRules,vnetRules:a.p.vnetRules});const pe=acrPrem(a,'Network rules');if(pe)return E(pe);if(v=='add'){const m=f['ip-address']?fwIp(a,f['ip-address']):f['vnet-name']?fwVnet(a,f['vnet-name'],f.subnet):req('ip-address');if(m)return m.startsWith('az:')?m:E(m);if(a.p.pub=='All')a.p.pub='Selected';save();return J({ipRules:a.p.ipRules,vnetRules:a.p.vnetRules})}a.p.ipRules=a.p.ipRules.filter(x=>x!=f['ip-address']);a.p.vnetRules=a.p.vnetRules.filter(x=>!x.endsWith('/'+f['vnet-name']+'/'+f.subnet));save();return''}
+ if(c=='acr update'){const{a,e}=acrNeed();if(e)return e;let m='';if(f.sku)m=acrSku(a,f.sku);
+  if(!m&&f['admin-enabled']!==undefined){a.p.admin=bool(f['admin-enabled']);log(`Admin user ${a.p.admin?'enabled':'disabled'}`,a.n,a.g)}
+  if(!m&&f['anonymous-pull-enabled']!==undefined){if(bool(f['anonymous-pull-enabled'])&&a.p.sku=='Basic')m='(Conflict) Anonymous pull requires the Standard or Premium SKU.';else a.p.anon=bool(f['anonymous-pull-enabled'])}
+  if(!m&&f['public-network-enabled']!==undefined){if(!bool(f['public-network-enabled'])){m=acrPrem(a,'Disabling public network access');if(!m)a.p.pub='Disabled'}else if(a.p.pub=='Disabled')a.p.pub=(a.p.ipRules.length||a.p.vnetRules.length)?'Selected':'All'}
+  if(!m&&f['default-action']){m=acrPrem(a,'Network rules');if(!m)a.p.pub=f['default-action']=='Allow'?'All':'Selected'}
+  if(!m&&f['zone-redundancy']){m=acrPrem(a,'Zone redundancy');if(!m)a.p.zr=f['zone-redundancy']=='Enabled'}
+  save();return m?E(m):J(ARM(a))}
  /* ----- generic resource verbs ----- */
  for(const cm in M){const t=M[cm];if(!(v=sub(cm)))continue;
   if(v=='list'){if(g&&!RGo(g))return RGnf(g);return fmt(S.res.filter(r=>r.t==t&&(!g||r.g==g)).map(r=>({Name:r.n,ResourceGroup:r.g,Location:r.l,...(t=='vm'?{Size:r.p.size,State:r.p.state}:{})})),o)}
   let e=needRG()||req('name');if(e)return e;
-  if(v=='create'){const op={size:f.size,image:f.image,user:f['admin-username'],vnet:f['vnet-name'],space:f['address-prefix'],sn:f['subnet-name'],sp:f['subnet-prefix'],sku:f.sku,rt:f.runtime,nics:f.nics,pip:f['public-ip-address'],nsg:f.nsg||f['network-security-group'],subnet:f.subnet,tier:f['access-tier'],tls:f['min-tls-version']||f['minimal-tls-version'],anon:f['allow-blob-public-access'],sk:f['allow-shared-key-access'],https:f['https-only'],rbac:f['enable-rbac-authorization'],purge:f['enable-purge-protection'],days:f['retention-days'],target:(f['private-connection-resource-id']||'').split('/').pop(),group:f['group-id'],login:f['admin-user'],pwd:f['admin-password'],api:f.kind=='MongoDB'?'MongoDB':'NoSQL',serverless:/EnableServerless/.test(f.capabilities||''),free:bool(f['enable-free-tier']),cons:f['default-consistency-level'],multi:bool(f['enable-multiple-write-locations']),autoFail:bool(f['enable-automatic-failover']),locs:locs.length?locs:undefined};
+  if(v=='create'){const op={size:f.size,image:f.image,user:f['admin-username'],vnet:f['vnet-name'],space:f['address-prefix'],sn:f['subnet-name'],sp:f['subnet-prefix'],sku:f.sku,rt:f.runtime,nics:f.nics,pip:f['public-ip-address'],nsg:f.nsg||f['network-security-group'],subnet:f.subnet,tier:f['access-tier'],tls:f['min-tls-version']||f['minimal-tls-version'],anon:f['allow-blob-public-access'],sk:f['allow-shared-key-access'],https:f['https-only'],rbac:f['enable-rbac-authorization'],purge:f['enable-purge-protection'],days:f['retention-days'],target:(f['private-connection-resource-id']||'').split('/').pop(),group:f['group-id'],login:f['admin-user'],pwd:f['admin-password'],api:f.kind=='MongoDB'?'MongoDB':'NoSQL',serverless:/EnableServerless/.test(f.capabilities||''),free:bool(f['enable-free-tier']),cons:f['default-consistency-level'],multi:bool(f['enable-multiple-write-locations']),autoFail:bool(f['enable-automatic-failover']),locs:locs.length?locs:undefined,admin:f['admin-enabled'],zr:f['zone-redundancy']=='Enabled',asp:f.plan,os:f['is-linux']=='false'?'Windows':'Linux',inst:f['number-of-workers']};
    const m=mk(t,n,g,L||(t=='cosmos'&&(locs.find(x=>x.prio==0)||{}).n)||undefined,op,tg);if(m)return E(m);const r=find2(t,n);if(t=='st'&&f['default-action']=='Deny')r.p.pub='Selected';return J(ARM(r))}
   const r=find2(t,n);if(!r)return nf(t,n);
   if(v=='show')return J(ARM(r));
@@ -994,6 +1050,38 @@ subs:()=>({cr:['Subscriptions'],t:'Subscriptions',sub:`Tenant ${esc(S.org.tenant
 sub:()=>{const s=subById(SEL.slice(4));if(!s){V='subs';return orgViews.subs()}return{cr:['Subscriptions',esc(s.name)],t:s.name,sub:`Subscription · ${s.state}`,blade:1,body:blade([['ov','Overview'],['iam','Access control (IAM)'],['log','Activity log']],x=>x=='iam'?iamT(s):x=='log'?logT(s.name):`<div class="tb">${subBtns(s)}</div>`+es({'Subscription ID':s.id,State:s.state,Offer:s.offer,'Management group':mgPath(mgById(s.mg)),Tenant:`${esc(S.org.tenant.name)} (${S.org.tenant.id})`,Created:new Date(s.at).toLocaleString()})+'<h3>Resource groups</h3>'+tbl(['Name','Location','Resources'],S.rg.filter(g=>g.sub==s.id).map(g=>`<tr class="k" onclick="go('rg','rg:${g.n}')"><td class="l">📦 ${esc(g.n)}</td><td>${g.l}</td><td>${S.res.filter(r=>r.g==g.n).length}</td></tr>`)))}},
 aad:()=>({cr:['Microsoft Entra ID'],t:'Microsoft Entra ID',sub:`${esc(S.org.tenant.name)} · ${esc(S.org.tenant.domain)}`,blade:1,body:blade([['ov','Overview'],['users','Users'],['groups','Groups']],x=>x=='users'?`<div class="tb">${B('+ New / invite user',"A('usradd')",'pr')}</div>`+tbl(['User principal name','Display name','Type','Enabled',''],S.dir.users.map(u=>`<tr><td>${esc(u.upn)}</td><td>${esc(u.name)}</td><td>${u.type}</td><td>${u.enabled?'Yes':'No'}</td><td>${B(u.enabled?'Block sign-in':'Enable',`A('usrtog',${j(u.upn)})`)}${B('Delete',`A('usrdel',${j(u.upn)})`,'dg')}</td></tr>`)):x=='groups'?`<div class="tb">${B('+ New group',"A('grpadd')",'pr')}</div>`+tbl(['Group','Members',''],S.dir.groups.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.members.map(m=>`${esc(m)} <a class="l" onclick="A('grpmemdel',${j([g.name,m])})">✕</a>`).join(', ')||'—'}</td><td>${B('+ Member',`A('grpmem',${j(g.name)})`)}${B('Delete',`A('grpdel',${j(g.name)})`,'dg')}</td></tr>`)):es({'Tenant name':esc(S.org.tenant.name),'Tenant ID':S.org.tenant.id,'Primary domain':esc(S.org.tenant.domain),Users:S.dir.users.length,Groups:S.dir.groups.length,'Signed in as':esc(USER)})+'<p>Users and groups created here can be assigned roles at any scope (management group, subscription, resource group, resource) and used in Key Vault access policies.</p>')})};
 
+/* ---------- v8 UI: App Service plans ---------- */
+Object.assign(AC,{
+sku:(r,p,x)=>{const pl=r.t=='asp'?r:aspOf(r);return aspScale(pl,x,null)},
+inst:(r,p)=>{const pl=r.t=='asp'?r:aspOf(r),n=PLAN[pl.p.sku],v=Q(`Instance count (1-${n.max})`,pl.p.instances);if(v==null)return;return aspScale(pl,null,v)}});
+OV.asp=r=>({SKU:r.p.sku,'Operating system':r.p.os,Instances:r.p.instances,'Apps in this plan':aspApps(r).length,'Max instances':PLAN[r.p.sku].max,'Deployment slots (per app)':PLAN[r.p.sku].slots,'Custom domains':PLAN[r.p.sku].dom?'Supported':'Not supported'});
+const _ova=OV.app;OV.app=r=>({..._ova(r),'App Service plan':aspOf(r)?lk(aspOf(r)):esc(r.p.asp)});
+const _tta=TT.app;TT.app=(r,x)=>{const h=_tta(r,x);return(x=='scale'||x=='sout')?`<p>Managed by App Service plan ${aspOf(r)?lk(aspOf(r)):''}: changes apply to every app in the plan.</p>`+h:h};
+TT.asp=(r,x)=>{const p=r.p;
+ if(x=='apps')return tbl(['App','Status','Version','Slots','Custom domains'],aspApps(r).map(a=>`<tr><td>${lk(a)}</td><td>${a.p.state}</td><td>${esc(a.p.ver)}</td><td>${a.p.slots.length}</td><td>${a.p.domains.length}</td></tr>`));
+ if(x=='scale')return`<p>Current tier: <b>${p.sku}</b> (${p.os}). Applies to all ${aspApps(r).length} app(s) in the plan.</p>`+tbl(['SKU','Max instances','Deployment slots','Custom domains','Always on'],Object.entries(PLAN).map(([k,v])=>`<tr class="k" onclick="A('sku','${k}')"><td>${k}${k==p.sku?' ✔':''}</td><td>${v.max}</td><td>${v.slots}</td><td>${v.dom?'Yes':'No'}</td><td>${v.aon?'Yes':'No'}</td></tr>`));
+ if(x=='sout')return`<div class="tb">${B('Set instance count',"A('inst')",'pr')}</div><p>Instances: <b>${p.instances}</b> (tier ${p.sku} allows 1-${PLAN[p.sku].max})</p>`};
+/* ---------- Container registry UI ---------- */
+const _fw={};['fwmode','fwip','fwvn'].forEach(k=>{_fw[k]=AC[k];AC[k]=(r,p,x)=>{if(r.t=='acr'&&!(k=='fwmode'&&x=='All')){const e=acrPrem(r,'Network rules and private access');if(e)return e}return _fw[k](r,p,x)}});
+Object.assign(AC,{
+acrimp:r=>{const s=Q('Source image (e.g. docker.io/library/nginx:latest)');if(!s)return;const im=Q('Target repository:tag (blank = same as source)','');if(im==null)return;const e=acrAuth(r,'push',{});return e||acrImport(r,s,im||undefined)},
+acrdel:(r,p,x)=>{const e=acrAuth(r,'delete',{});return e||acrDelete(r,x[0],x[1])},
+acradmin:(r,p)=>{p.admin=!p.admin;log(`Admin user ${p.admin?'enabled':'disabled'}`,r.n,r.g)},
+acrpw:(r,p,i)=>{if(!p.admin)return'(Forbidden) Enable the admin user first.';p.pwd[i]=key()},
+acrsku:(r,p)=>{const s=Q('SKU: Basic / Standard / Premium',p.sku);if(s==null)return;return acrSku(r,s)},
+acranon:(r,p)=>{if(!p.anon&&p.sku=='Basic')return'(Conflict) Anonymous pull requires the Standard or Premium SKU.';p.anon=!p.anon},
+acrzr:(r,p)=>{const e=acrPrem(r,'Zone redundancy');if(e)return e;p.zr=!p.zr},
+acrrep:r=>{const l=Q('Replica region: '+LOC.join(' / '));if(!l)return;return acrRep(r,l,true)},
+acrrepdel:(r,p,x)=>acrRep(r,x,false)});
+OV.acr=r=>({'Login server':`${esc(r.n)}.azurecr.io`,SKU:r.p.sku,'Admin user':r.p.admin?'Enabled':'Disabled','Public network access':r.p.pub=='Disabled'?'Disabled':r.p.pub=='Selected'?'Selected networks':'All networks',Repositories:Object.keys(r.p.repos).length,'Storage used':`${acrUsed(r)} MB of ${ACRSKU[r.p.sku].gb} GB`,Replicas:r.p.replicas.length+1,'Anonymous pull':r.p.anon?'Enabled':'Disabled'});
+TT.acr=(r,x)=>{const p=r.p;
+ if(x=='repos'){const e=acrAuth(r,'pull',{});if(e)return`<p class="er">${esc(e)}</p>`;return`<div class="tb">${B('⬇ Import image',"A('acrimp')",'pr')}</div>`+(Object.keys(p.repos).map(rp=>`<h4>📦 ${esc(rp)}</h4>`+tbl(['Tag','Size','Digest','Pushed',''],Object.keys(p.repos[rp]).map(t=>{const i=p.repos[rp][t];return`<tr><td>${esc(t)}</td><td>${i.size} MB</td><td><code>${i.digest.slice(0,19)}…</code></td><td>${new Date(i.at).toLocaleString()}</td><td>${B('Delete',`A('acrdel',${j([rp,t])})`,'dg')}</td></tr>`}))).join('')||'No repositories yet. Import an image to create one.')}
+ if(x=='keys')return`<div class="tb">${B(p.admin?'Disable admin user':'Enable admin user',"A('acradmin')",'pr')}</div>`+(p.admin?es({'Login server':esc(r.n)+'.azurecr.io','Username':esc(r.n)})+p.pwd.map((k,i)=>`<p><b>password${i?2:''}</b> ${B('Regenerate',`A('acrpw',${i})`)}<pre>${k}</pre></p>`).join(''):'<p>The admin user is disabled. Prefer Microsoft Entra identities with the AcrPull / AcrPush roles.</p>');
+ if(x=='cfg')return es({SKU:`${p.sku} ${B('Change',"A('acrsku')")}`,'Anonymous pull access':`${p.anon?'Enabled':'Disabled'} ${B('Toggle',"A('acranon')")}`,'Zone redundancy':`${p.zr?'Enabled':'Disabled'} ${B('Toggle',"A('acrzr')")}`,'Storage quota':`${ACRSKU[p.sku].gb} GB`});
+ if(x=='net')return(ACRSKU[p.sku].prem?'':'<p class="er">Network rules and disabling public access require the Premium SKU.</p>')+fwT(r);
+ if(x=='geo')return`<div class="tb">${B('+ Add replica',"A('acrrep')",'pr')}</div>`+(ACRSKU[p.sku].prem?'':'<p class="er">Geo-replication requires the Premium SKU.</p>')+tbl(['Region','Status',''],[`<tr><td>${r.l} (home)</td><td>Ready</td><td></td></tr>`,...p.replicas.map(l=>`<tr><td>${l}</td><td>Ready</td><td>${B('Delete',`A('acrrepdel',${j(l)})`,'dg')}</td></tr>`)]);
+ if(x=='pec')return pecT(r)};
+
 function blade(tabs,fn){return`<div class="bl"><div class="mn">${tabs.map(([k,l])=>`<a class="${TAB==k?'on':''}" onclick="TAB='${k}';draw()">${l}</a>`).join('')}</div><div class="ct">${fn(TAB)}</div></div>`}
 function draw(){
  $('#nav').innerHTML=NAV.map(([k,l])=>`<a class="${V==k?'on':''}" onclick="go('${k}')">${l}</a>`).join('');$('#cursub').textContent='Subscription: '+((subById(S.cur)||{}).name||'')+'  ·  ';
@@ -1028,14 +1116,14 @@ function newForm(){
  st:`<label>Performance</label><select id="x1"><option>Standard</option><option>Premium</option></select><label>Redundancy</label><select id="x2"><option>LRS</option><option>GRS</option><option>ZRS</option><option>GZRS</option></select>`,
  vn:`<label>Address space</label><input id="x1" value="10.0.0.0/16"><label>First subnet name</label><input id="x2" value="default"><label>Subnet range</label><input id="x3" value="10.0.0.0/24">`,
  kv:`<label>Pricing tier</label><select id="x1"><option>standard</option><option>premium</option></select>`,
- app:`<label>Runtime stack</label><select id="x1">${o(RT)}</select><label>Pricing tier</label><select id="x2">${o(Object.keys(PLAN))}</select>`,
+ app:`<label>Runtime stack</label><select id="x1">${o(RT)}</select><label>Pricing tier (for a new plan)</label><select id="x2">${o(Object.keys(PLAN))}</select><label>App Service plan</label><select id="x3"><option value="">(create a new plan)</option>${o(S.res.filter(r=>r.t=='asp'&&r.g==G).map(r=>r.n))}</select>`,asp:`<label>Pricing tier</label><select id="x1">${o(Object.keys(PLAN))}</select><label>Operating system</label><select id="x2"><option>Linux</option><option>Windows</option></select><label>Instances</label><input id="x3" value="1">`,
  nic:`<label>Virtual network (same region)</label><select id="x1">${o(vnOf(G))}</select><label>Subnet (blank = first)</label><input id="x2"><label>Network security group</label><select id="x3"><option value="">(none)</option>${o(S.res.filter(r=>r.t=='nsg'&&r.g==G).map(r=>r.n))}</select><label>Public IP address</label><select id="x4"><option value="">(none)</option>${o(S.res.filter(r=>r.t=='pip'&&!r.p.nic&&r.g==G).map(r=>r.n))}</select>`,
  sql:`<label>Server admin login</label><input id="x1" placeholder="e.g. sqladmin"><label>Password</label><input id="x2" type="password"><p>Min 8 chars, three of: upper, lower, digits, symbols; must not contain the login.</p>`,cosmos:`<label>API</label><select id="x1"><option>NoSQL</option><option>MongoDB</option></select><label>Capacity mode</label><select id="x2"><option>Provisioned throughput</option><option>Serverless</option></select><label>Apply free tier discount</label><select id="x3"><option>Do not apply</option><option>Apply</option></select>`,pip:'<p>Standard SKU, static IPv4 assignment.</p>',nsg:'<p>Default Azure rules are added automatically. Add your own after creating.</p>',
  pe:`<label>Virtual network (same region)</label><select id="x1">${o(vnOf(G))}</select><label>Subnet (blank = first)</label><input id="x2"><label>Target resource</label><select id="x3">${S.res.filter(r=>GID[r.t]).map(r=>`<option value="${r.t}|${r.n}">${D[r.t].s}: ${r.n}</option>`).join('')}</select><label>Target sub-resource (blob, file, queue, table, dfs, web, vault, sites; blank = default)</label><input id="x4">`}[ty]}
  <label>Tags (name=value, comma separated)</label><input id="ftg" placeholder="env=dev,owner=abish">
  <p id="rv"></p>${B('Review + create',"review()",'pr')} ${B('Cancel',"go('home')")}</div></div>`;
  $('#nav').innerHTML=NAV.map(([k,l])=>`<a class="${k=='new'?'on':''}" onclick="go('${k}')">${l}</a>`).join('')}
-function formOp(){const t=$('#ft').value,x=i=>$('#x'+i)?.value,v3=(x(3)||'').split('|');return{t,n:$('#fn').value.trim(),g:$('#fg').value,op:{vm:{image:x(1),size:x(2),user:x(3),vnet:x(4),pip:x(5)},st:{sku:x(1)+'_'+x(2)},vn:{space:x(1),sn:x(2),sp:x(3)},kv:{sku:x(1)},app:{rt:x(1),sku:x(2)},nic:{vnet:x(1),subnet:x(2),nsg:x(3),pip:x(4)},pip:{},nsg:{},sql:{login:x(1),pwd:x(2)},cosmos:{api:x(1),serverless:x(2)=='Serverless',free:x(3)=='Apply'},pe:{vnet:x(1),subnet:x(2),ttype:v3[0],target:v3[1],group:x(4)}}[t]}}
+function formOp(){const t=$('#ft').value,x=i=>$('#x'+i)?.value,v3=(x(3)||'').split('|');return{t,n:$('#fn').value.trim(),g:$('#fg').value,op:{vm:{image:x(1),size:x(2),user:x(3),vnet:x(4),pip:x(5)},st:{sku:x(1)+'_'+x(2)},vn:{space:x(1),sn:x(2),sp:x(3)},kv:{sku:x(1)},app:{rt:x(1),sku:x(2),asp:x(3)},asp:{sku:x(1),os:x(2),inst:x(3)},nic:{vnet:x(1),subnet:x(2),nsg:x(3),pip:x(4)},pip:{},nsg:{},sql:{login:x(1),pwd:x(2)},cosmos:{api:x(1),serverless:x(2)=='Serverless',free:x(3)=='Apply'},pe:{vnet:x(1),subnet:x(2),ttype:v3[0],target:v3[1],group:x(4)}}[t]}}
 function review(){const{t,n,g,op}=formOp(),bak=JSON.stringify(S),e=mk(t,n,g,$('#fr').value,op,tags($('#ftg').value));S=JSON.parse(bak);save();
  if(e){$('#rv').innerHTML=`<span class="er">✖ Validation failed: ${esc(e)}</span>`;return}
  $('#rv').innerHTML=`<span class="ok">✔ Validation passed.</span> `+B('Create',"doCreate()",'pr')}
