@@ -1,39 +1,62 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Azore – Local Azure Simulator</title>
+<title>Microsoft Azore</title>
 <style>
-:root{--bg:#faf9f8;--p:#fff;--t:#201f1e;--m:#605e5c;--b:#e1dfdd;--a:#0078d4;--h:#f3f2f1;--n:#0b0b0b;--e:#a4262c}
-@media(prefers-color-scheme:dark){:root{--bg:#1b1a19;--p:#252423;--t:#f3f2f1;--m:#a19f9d;--b:#3b3a39;--a:#4aa3ff;--h:#323130;--n:#000;--e:#f1707b}}
+:root{--bg:#faf9f8;--p:#fff;--t:#201f1e;--m:#605e5c;--b:#e1dfdd;--a:#0078d4;--h:#f3f2f1;--n:#0b0b0b;--e:#a4262c;--top:#1f1f1f;--sb:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#1b1a19;--p:#252423;--t:#f3f2f1;--m:#a19f9d;--b:#3b3a39;--a:#4aa3ff;--h:#323130;--n:#000;--e:#f1707b;--top:#000;--sb:#201f1e}}
+:root[data-theme=dark]{--bg:#1b1a19;--p:#252423;--t:#f3f2f1;--m:#a19f9d;--b:#3b3a39;--a:#4aa3ff;--h:#323130;--n:#000;--e:#f1707b;--top:#000;--sb:#201f1e}
 *{box-sizing:border-box}body{margin:0;font:13px "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--t)}
-a,.l{color:var(--a);cursor:pointer;text-decoration:none}
-#top{background:#0b0b0b;color:#fff;height:40px;display:flex;align-items:center;gap:14px;padding:0 12px;position:sticky;top:0;z-index:5}
-#top b{font-size:15px}#top input{flex:1;max-width:520px;background:#3b3a39;border:0;color:#fff;padding:6px 10px}
-.w{display:flex;min-height:calc(100vh - 40px)}
-#nav{width:215px;background:var(--p);border-right:1px solid var(--b);flex:none;padding:6px 0}
-#nav a{display:block;padding:8px 14px;color:var(--t)}#nav a:hover{background:var(--h)}#nav a.on{background:var(--h);border-left:3px solid var(--a);padding-left:11px;font-weight:600}
-#main{flex:1;min-width:0}
-.cr{padding:10px 20px 0;color:var(--m);font-size:12px}.cr span{margin:0 4px}
-.hd{padding:6px 20px 10px;border-bottom:1px solid var(--b)}.hd h1{font-size:22px;margin:0;font-weight:600}.hd small{color:var(--m)}
-.bl{display:flex;min-height:calc(100vh - 140px)}.mn{width:205px;flex:none;border-right:1px solid var(--b);background:var(--p)}
-.mn a{display:block;padding:8px 16px;color:var(--t)}.mn a:hover{background:var(--h)}.mn a.on{background:var(--h);font-weight:600;border-left:3px solid var(--a);padding-left:13px}
-.ct{flex:1;padding:16px 20px;min-width:0;overflow-x:auto}
-.tb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--b)}
-button,input,select{font:inherit;padding:5px 10px;border:1px solid var(--b);background:var(--p);color:var(--t)}
-button{cursor:pointer}button:hover{background:var(--h)}button.pr{background:var(--a);color:#fff;border-color:var(--a)}button.dg{color:var(--e)}
-table{width:100%;border-collapse:collapse;background:var(--p)}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--b)}th{color:var(--m);font-weight:600;font-size:12px}
+a,.l{color:var(--a);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}
+#top{background:var(--top);color:#fff;height:48px;display:flex;align-items:center;gap:10px;padding:0 10px;position:sticky;top:0;z-index:20}
+#top .brand{font-size:15px;font-weight:600;white-space:nowrap;margin-right:6px}
+#top button{background:transparent;color:#fff;border:0;font-size:16px;width:38px;height:38px;position:relative;padding:0}#top button:hover{background:#ffffff22}
+#sw{position:relative;flex:1;max-width:620px;margin:0 auto}#sw input{width:100%;background:#3a3a3a;border:1px solid #555;color:#fff;padding:7px 12px 7px 32px;height:32px}#sw input::placeholder{color:#c8c6c4}#sw>span{position:absolute;left:10px;top:6px;font-size:13px}
+#sres{position:absolute;top:34px;left:0;right:0;background:var(--p);color:var(--t);border:1px solid var(--b);box-shadow:0 6px 16px #0004;display:none;max-height:420px;overflow:auto;z-index:30}#sres div{padding:8px 12px;cursor:pointer;display:flex;gap:8px;justify-content:space-between}#sres div:hover{background:var(--h)}#sres small{color:var(--m)}#sres h6{margin:0;padding:6px 12px;color:var(--m);background:var(--h);font-weight:600}
+.nb{position:absolute;top:3px;right:2px;background:#e81123;color:#fff;border-radius:9px;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center}
+#av{width:30px;height:30px;border-radius:50%;background:#0078d4;color:#fff;font-size:12px;font-weight:600;border:0;cursor:pointer;margin-left:4px}
+#dd{position:fixed;top:48px;right:8px;width:360px;max-height:80vh;overflow:auto;background:var(--p);color:var(--t);border:1px solid var(--b);box-shadow:0 8px 24px #0005;z-index:40;display:none}
+#dd h3{margin:0;padding:12px 14px;border-bottom:1px solid var(--b);font-size:15px}#dd .it{padding:10px 14px;border-bottom:1px solid var(--b)}#dd .it small{color:var(--m);display:block}#dd .it.bad{border-left:3px solid var(--e)}#dd .mi{padding:9px 14px;cursor:pointer}#dd .mi:hover{background:var(--h)}
+.w{display:flex;min-height:calc(100vh - 48px)}
+#nav{width:240px;background:var(--sb);border-right:1px solid var(--b);flex:none;padding:6px 0;overflow:auto;height:calc(100vh - 48px);position:sticky;top:48px}
+body.navc #nav{display:none}
+#nav a{display:flex;gap:12px;align-items:center;height:36px;padding:0 16px;color:var(--t);white-space:nowrap}#nav a:hover{background:var(--h);text-decoration:none}#nav a.on{background:var(--h);box-shadow:inset 3px 0 0 var(--a);font-weight:600}.ni{width:20px;text-align:center}
+.nh{padding:12px 16px 4px;color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-top:1px solid var(--b);margin-top:6px}
+#main{flex:1;min-width:0}body.shl #main{padding-bottom:310px}
+.cr{padding:10px 24px 0;color:var(--m);font-size:12px}.cr span{margin:0 6px}
+.hd{padding:8px 24px 12px;display:flex;gap:14px;align-items:center}.hd .ico{width:44px;height:44px;border-radius:4px;background:var(--h);display:flex;align-items:center;justify-content:center;font-size:24px}.hd h1{font-size:22px;margin:0;font-weight:600}.hd small{color:var(--m)}.hd .star{cursor:pointer;font-size:18px;color:var(--m);margin-left:6px}.hd .star.on{color:#fbbf24}
+.bl{display:flex;min-height:calc(100vh - 150px);border-top:1px solid var(--b)}.mn{width:230px;flex:none;border-right:1px solid var(--b);background:var(--sb)}
+.mn a{display:block;padding:8px 18px;color:var(--t)}.mn a:hover{background:var(--h);text-decoration:none}.mn a.on{background:var(--h);font-weight:600;box-shadow:inset 3px 0 0 var(--a)}.mh{padding:14px 18px 4px;font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.ct{flex:1;padding:0 24px 16px;min-width:0;overflow-x:auto}
+.tb{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:0 -24px 14px;padding:4px 24px;background:var(--p);border-bottom:1px solid var(--b);border-top:1px solid var(--b)}
+.hd+.ct .tb:first-child,.ct>.tb:first-child{margin-top:0}
+button,input,select,textarea{font:inherit;padding:5px 10px;border:1px solid var(--b);background:var(--p);color:var(--t)}
+.tb button{border:0;background:transparent;padding:6px 10px}.tb button:hover{background:var(--h)}
+button{cursor:pointer}button:hover{background:var(--h)}button.pr{background:var(--a);color:#fff;border-color:var(--a)}.tb button.pr{background:var(--a);color:#fff}.tb button.pr:hover{filter:brightness(1.1)}button.dg{color:var(--e)}
+table{width:100%;border-collapse:collapse;background:var(--p)}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--b)}th{color:var(--m);font-weight:600;font-size:12px;background:var(--h)}
 tr.k:hover{background:var(--h);cursor:pointer}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:14px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
 .c{background:var(--p);border:1px solid var(--b);padding:14px;cursor:pointer;text-align:center}.c:hover{border-color:var(--a)}.c big{display:block;font-size:24px}
-.es td:first-child{color:var(--m);width:180px}
+.es td:first-child{color:var(--m);width:200px}
+.ess{border:1px solid var(--b);background:var(--p);margin:14px 0}.ess>.eh{padding:8px 12px;font-weight:600;border-bottom:1px solid var(--b);display:flex;justify-content:space-between}.ess .eg{display:grid;grid-template-columns:1fr 1fr}.ess .eg table{border:0}.ess .eg td{border:0;padding:5px 12px}.ess .eg td:first-child{color:var(--m);width:170px}
+.tiles{display:flex;gap:10px;flex-wrap:wrap}.tile{width:112px;padding:12px 6px;text-align:center;cursor:pointer;border:1px solid transparent}.tile:hover{background:var(--h);border-color:var(--b)}.tile .ti{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--h)}.tile span{display:block;line-height:1.2}
+.sec{background:var(--p);border:1px solid var(--b);margin:14px 24px;padding:12px 16px}.sec h2{margin:0 0 10px;font-size:16px}
+.svg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 14px}.svg div{display:flex;gap:10px;align-items:center;padding:7px 8px;cursor:pointer}.svg div:hover{background:var(--h)}.svg .st{margin-left:auto;color:var(--m)}.svg .st.on{color:#fbbf24}
 pre{background:var(--n);color:#ddd;padding:12px;margin:0;white-space:pre-wrap;word-break:break-all;font:12px Consolas,monospace}
-#out{height:58vh;overflow:auto}#ci{width:100%;font-family:Consolas,monospace;margin-top:6px;padding:8px}
 .fm{max-width:640px}.fm label{display:block;margin:10px 0 3px;font-weight:600}.fm input,.fm select{width:100%}
 .er{color:var(--e)}.ok{color:#107c10}.tag{background:var(--h);padding:1px 7px;border-radius:9px;font-size:12px}
-.sh{display:none}.sh.on{display:block}
-#ts{position:fixed;right:14px;top:50px;display:flex;flex-direction:column;gap:6px;z-index:9}.ts{background:var(--p);border:1px solid var(--b);border-left:4px solid #107c10;padding:10px 14px;max-width:400px;box-shadow:0 2px 8px #0005}.ts.bad{border-left-color:var(--e)}
+#ts{position:fixed;right:14px;top:56px;display:flex;flex-direction:column;gap:6px;z-index:50}.ts{background:var(--p);border:1px solid var(--b);border-left:4px solid #107c10;padding:10px 14px;max-width:400px;box-shadow:0 2px 8px #0005}.ts.bad{border-left-color:var(--e)}
+#shellp{display:none;position:fixed;left:0;right:0;bottom:0;height:300px;background:#0c0c0c;color:#ddd;z-index:25;flex-direction:column;border-top:2px solid var(--a)}
+#shellp .sh{background:#1f1f1f;color:#fff;padding:4px 10px;display:flex;gap:10px;align-items:center}#shellp .sh button{background:transparent;color:#fff;border:0;padding:3px 8px}#shellp .sh button:hover{background:#ffffff22}
+#sout2{flex:1;overflow:auto;margin:0;background:#0c0c0c;padding:8px 12px}#sline{display:flex;gap:8px;padding:4px 12px 8px;font:12px Consolas,monospace;background:#0c0c0c}#sline b{color:#6fd26f;white-space:nowrap}#sin{flex:1;background:transparent;border:0;color:#fff;font:12px Consolas,monospace;outline:0;padding:0}
+@media(max-width:800px){#nav{position:fixed;z-index:15;left:0;box-shadow:4px 0 12px #0004}.ess .eg{grid-template-columns:1fr}.mn{width:170px}}
 </style></head><body>
-<div id="top"><b>☁ Microsoft Azore</b><input id="q" placeholder="Search resources (press Enter)"><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button onclick="exp()">Export</button><button onclick="$('#imp').click()">Import</button><button onclick="rst()">Reset</button><input id="imp" type="file" accept=".json" hidden onchange="imp(event)"><span id="cursub" style="color:#a19f9d"></span><span style="color:#a19f9d">abish@azore.local</span></span></div>
-<div id="ts"></div><div class="w"><div id="nav"></div><div id="main"></div></div>
+<div id="top"><button onclick="toggleNav()" title="Portal menu">☰</button><span class="brand">Microsoft Azore</span>
+<div id="sw"><span>🔍</span><input id="q" placeholder="Search resources, services, and docs (G+/)" autocomplete="off"><div id="sres"></div></div>
+<button onclick="toggleShell()" title="Cloud Shell">&gt;_</button><button onclick="openDd('notif')" title="Notifications">🔔<span class="nb" id="nbadge" style="display:none">0</span></button><button onclick="openDd('theme')" title="Settings">⚙</button><button onclick="openDd('help')" title="Help + support">?</button>
+<span id="cursub" style="color:#c8c6c4;font-size:12px;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span><button id="av" onclick="openDd('user')" title="Account">AP</button><input id="imp" type="file" accept=".json" hidden onchange="imp(event)"></div>
+<div id="dd"></div><div id="ts"></div>
+<div class="w"><div id="nav"></div><div id="main"></div></div>
+<div id="shellp"><div class="sh"><b>&gt;_ Cloud Shell</b><span style="color:#aaa">Bash</span><span style="margin-left:auto"></span><button onclick="SH=['Azore Cloud Shell (bash). Type: az help'];shellDraw()">Clear</button><button onclick="toggleShell(false)">✕</button></div><pre id="sout2"></pre><div id="sline"><b>abish@Azure:~$</b><input id="sin" autocomplete="off" spellcheck="false" placeholder="az group list -o table"></div></div>
 <script>
 const K='azore4',SID='3f2a9c10-7b1e-4d55-9a3c-0123456789ab';
 const D={
@@ -764,11 +787,12 @@ function cosHelper(a){const verb=a[1],f={};for(let i=2;i<a.length;i++)if(a[i].st
 
 /* ---------- UI ---------- */
 let V='home',SEL=null,TAB='ov',NT='',NG='',FILT='',SH=['Azore Cloud Shell (bash) — type: az help'],HI=[],hp=0;const SASV={};
-const go=(v,s)=>{V=v;SEL=s||null;TAB='ov';draw()};
+const go=(v,s)=>{if(v=='sh'){toggleShell(true);return}V=v;SEL=s||null;TAB='ov';draw()};
 const NAV=[['home','🏠 Home'],['new','➕ Create a resource'],['rgs','📦 Resource groups'],['mgs','🗂 Management groups'],['subs','🧾 Subscriptions'],['aad','👥 Microsoft Entra ID'],['all','☰ All resources'],...Object.keys(D).map(t=>[t,D[t].i+' '+D[t].p]),['kvd','🗑 Deleted key vaults'],['quota','📊 Usage + quotas'],['pol','📋 Policy'],['log','📜 Activity log'],['sh','⌨ Cloud Shell']];
 const B=(l,js,c='')=>`<button class="${c}" onclick="${js}">${l}</button> `;
 const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')||`<tr><td colspan="${h.length}" style="color:var(--m)">No results.</td></tr>`}</table>`;
-const rtable=L=>tbl(['Name','Type','Resource group','Location','Status'],L.map(r=>`<tr class="k" onclick="go('res','${r.id}')"><td class="l">${D[r.t].i} ${esc(r.n)}</td><td>${D[r.t].s}</td><td>${esc(r.g)}</td><td>${r.l}</td><td>${r.p.state||'Succeeded'}</td></tr>`));
+const dot=v=>{const c=/^(Running|Succeeded|Enabled|Connected|Approved|Ready)$/.test(v)?'#107c10':/^(Stopped|Deallocated|Disabled|Disconnected|Rejected)$/.test(v)?'#c4a000':'#8a8886';return`<span style="color:${c}">●</span> ${v}`};
+const rtable=L=>tbl(['Name','Type','Resource group','Location','Status'],L.map(r=>`<tr class="k" onclick="go('res','${r.id}')"><td class="l">${D[r.t].i} ${esc(r.n)}</td><td>${D[r.t].s}</td><td>${esc(r.g)}</td><td>${r.l}</td><td>${dot(r.p.state||'Succeeded')}</td></tr>`))+`<div style="padding:8px 4px;color:var(--m)">Showing ${L.length?'1 - '+L.length+' of '+L.length:'0 of 0'} records.</div>`;
 const es=o=>`<table class="es">${Object.entries(o).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
 const tagStr=t=>Object.entries(t||{}).map(([k,v])=>`<span class="tag">${esc(k)}:${esc(v)}</span>`).join(' ')||'—';
 const R=()=>S.res.find(r=>r.id==SEL);
@@ -952,8 +976,9 @@ nsg:(r,x)=>{const p=r.p;
  if(x=='in'||x=='out'){const dir=x=='in'?'Inbound':'Outbound';return`<div class="tb">${B('+ Add rule',`A('rule','${dir}')`,'pr')}</div>`+tbl(['Priority','Name','Port','Source','Action','',''],[...p.rules.filter(y=>y.dir==dir).sort((a,b)=>a.prio-b.prio).map(y=>`<tr><td>${y.prio}</td><td>${esc(y.name)}</td><td>${y.port}</td><td>${esc(y.src||'Any')}</td><td>${y.action}</td><td>${B('Edit',`A('edrule',${j(y.name)})`)}</td><td>${B('Delete',`A('delrule',${j(y.name)})`)}</td></tr>`),...DEF.filter(d=>d[2]==dir).map(d=>`<tr style="color:var(--m)"><td>${d[1]}</td><td>${d[0]}</td><td>Any</td><td>Any</td><td>${d[3]}</td><td></td><td></td></tr>`)])}
  if(x=='asn')return`<div class="tb">${B('+ Associate network interface',"A('nsgnic')",'pr')}${B('+ Associate subnet',"A('nsgsn')")}</div>`+tbl(['Associated resource',''],nsgAssoc(r).map(y=>`<tr><td>${esc(y.l)}</td><td>${B('Dissociate',`A('nsgdis',${j(y.a)})`)}</td></tr>`))},
 pe:(r,x)=>{const p=r.p;if(x=='dnsc')return es({'Private DNS zone':ZONE[p.group],'Record (FQDN)':`${esc(p.target.n)}.${ZONE[p.group]}`,'IP address':p.privateIp,'Target':`${D[p.target.t].s} ${esc(p.target.n)}`})}};
+const ess=(L,Rr)=>`<div class="ess"><div class="eh"><span>⌄ Essentials</span><a class="l" onclick="TAB='prop';draw()">JSON View</a></div><div class="eg">${es(L)}${es(Rr)}</div></div>`;
 function tab(r,x){
- if(x=='ov')return`<div class="tb">${pwb(r)}${B('🗑 Delete',"A('delres')",'dg')}</div>`+es({'Resource group':`<a class="l" onclick="go('rg','rg:${r.g}')">${esc(r.g)}</a>`,Location:r.l,Subscription:esc((subById(subOfRg(r.g))||{}).name||''),'Resource ID':esc(rid(r)),Tags:tagStr(r.tags),...OV[r.t](r)});
+ if(x=='ov')return`<div class="tb">${B('⟳ Refresh',"draw()")}${pwb(r)}${B('🗑 Delete',"A('delres')",'dg')}</div>`+ess({'Resource group':`<a class="l" onclick="go('rg','rg:${r.g}')">${esc(r.g)}</a>`,Location:r.l,Subscription:esc((subById(subOfRg(r.g))||{}).name||''),'Subscription ID':subOfRg(r.g),Tags:tagStr(r.tags)},OV[r.t](r))+`<p style="color:var(--m)">Resource ID: <code>${esc(rid(r))}</code></p>`;
  if(x=='log')return logT(r.n);if(x=='iam')return iamT(r);if(x=='tag')return tagT(r);if(x=='lock')return lockT(r);
  if(x=='prop')return`<pre>${esc(JSON.stringify(ARM(r),null,2))}</pre>`;if(x=='exp')return`<pre>${esc(tpl([r]))}</pre>`;
  return(TT[r.t](r,x))||''}
@@ -1082,18 +1107,60 @@ TT.acr=(r,x)=>{const p=r.p;
  if(x=='geo')return`<div class="tb">${B('+ Add replica',"A('acrrep')",'pr')}</div>`+(ACRSKU[p.sku].prem?'':'<p class="er">Geo-replication requires the Premium SKU.</p>')+tbl(['Region','Status',''],[`<tr><td>${r.l} (home)</td><td>Ready</td><td></td></tr>`,...p.replicas.map(l=>`<tr><td>${l}</td><td>Ready</td><td>${B('Delete',`A('acrrepdel',${j(l)})`,'dg')}</td></tr>`)]);
  if(x=='pec')return pecT(r)};
 
-function blade(tabs,fn){return`<div class="bl"><div class="mn">${tabs.map(([k,l])=>`<a class="${TAB==k?'on':''}" onclick="TAB='${k}';draw()">${l}</a>`).join('')}</div><div class="ct">${fn(TAB)}</div></div>`}
+/* ---------- portal shell: header, favorites, search, notifications, theme, Cloud Shell dock ---------- */
+const NOTIF=[];let NUNREAD=0,SHELLOPEN=false;
+const SVC={};[['home','🏠','Home','General'],['rgs','📦','Resource groups','General'],['all','☰','All resources','General'],['quota','📊','Usage + quotas','General'],['mgs','🗂','Management groups','Management + governance'],['subs','🧾','Subscriptions','Management + governance'],['pol','📋','Policy','Management + governance'],['log','📜','Activity log','Management + governance'],['aad','👥','Microsoft Entra ID','Identity'],['kvd','🗑','Deleted key vaults','Security'],['sh','⌨','Cloud Shell','General']].forEach(([k,i,l,c])=>SVC[k]=[i,l,c]);
+const CAT={vm:'Compute',asp:'Web',app:'Web',acr:'Containers',vn:'Networking',nic:'Networking',pip:'Networking',nsg:'Networking',pe:'Networking',st:'Storage',sql:'Databases',cosmos:'Databases',kv:'Security'};
+Object.keys(D).forEach(t=>SVC[t]=[D[t].i,D[t].p,CAT[t]||'Other']);
+S.fav=S.fav||['rgs','all','vm','st','vn','kv','sql','app','acr'];
+function navHtml(){const a=(k,l,ic)=>`<a class="${V==k?'on':''}" onclick="go('${k}')"><span class="ni">${ic}</span><span>${l}</span></a>`;return a('new','Create a resource','➕')+a('home','Home','🏠')+'<div class="nh">Favorites</div>'+S.fav.filter(k=>SVC[k]).map(k=>a(k,SVC[k][1],SVC[k][0])).join('')+'<div class="nh"></div>'+a('svcs','All services','⊞')}
+const toggleNav=()=>document.body.classList.toggle('navc');
+function toggleShell(on){SHELLOPEN=on===undefined?!SHELLOPEN:on;$('#shellp').style.display=SHELLOPEN?'flex':'none';document.body.classList.toggle('shl',SHELLOPEN);if(SHELLOPEN)shellDraw()}
+function shellDraw(){const o=$('#sout2');o.textContent=SH.join('\n');o.scrollTop=1e9;$('#sin').focus()}
+$('#sin').onkeydown=e=>{const i=e.target;if(e.key=='Enter'){const v=i.value;if(v.trim()=='clear')SH=[];else SH.push('$ '+v,cli(v));HI.push(v);hp=HI.length;i.value='';shellDraw();if(/^az (group|account|vm|network|storage|keyvault|sql|cosmosdb|webapp|acr|appservice|role|ad|lock)/.test(v.trim())&&V!='sh')draw()}else if(e.key=='ArrowUp'&&hp>0)i.value=HI[--hp];else if(e.key=='ArrowDown')i.value=HI[++hp]||''};
+const updBadge=()=>{const b=$('#nbadge');b.style.display=NUNREAD?'block':'none';b.textContent=NUNREAD};
+function pushNotif(m,bad){NOTIF.unshift({t:Date.now(),m,bad:!!bad});if(NOTIF.length>60)NOTIF.pop();NUNREAD++;updBadge()}
+const DD={
+ notif:()=>{NUNREAD=0;updBadge();return`<h3>Notifications <a class="l" style="float:right;font-size:12px;font-weight:400" onclick="NOTIF.length=0;openDd('notif')">Dismiss all</a></h3>`+(NOTIF.map(n=>`<div class="it ${n.bad?'bad':''}">${n.bad?'❌':'✅'} ${esc(n.m)}<small>${new Date(n.t).toLocaleTimeString()}</small></div>`).join('')||'<div class="it">No notifications yet.</div>')},
+ theme:()=>`<h3>Portal settings</h3><div class="it"><b>Theme</b></div><div class="mi" onclick="setTheme('light')">☀ Light</div><div class="mi" onclick="setTheme('dark')">🌙 Dark</div><div class="mi" onclick="setTheme('')">🖥 Use system setting</div>`,
+ help:()=>`<h3>Help + support</h3><div class="it">Type <code>az help</code> in Cloud Shell (<b>&gt;_</b>) to see supported commands.<small>Try: az group create -n rg-demo-001 -l uaenorth</small></div><div class="it">Press <b>G</b> then <b>/</b> to search from anywhere.</div><div class="it">Data is stored in this browser (localStorage). Use Export in the account menu to back it up.</div>`,
+ user:()=>`<h3>Account</h3><div class="it"><b>Abish Packya P</b><small>${esc(USER)}</small><small>Directory: ${esc(S.org.tenant.name)} (${esc(S.org.tenant.domain)})</small></div><div class="mi" onclick="go('aad');closeDd()">👥 Microsoft Entra ID</div><div class="mi" onclick="exp();closeDd()">⬇ Export data (JSON)</div><div class="mi" onclick="$('#imp').click();closeDd()">⬆ Import data</div><div class="mi" onclick="closeDd();rst()">♻ Reset to empty subscription</div>`};
+const closeDd=()=>{$('#dd').style.display='none';$('#dd').dataset.k=''};
+function openDd(k){const d=$('#dd');if(d.dataset.k==k&&d.style.display=='block'){closeDd();return}d.innerHTML=DD[k]();d.dataset.k=k;d.style.display='block'}
+document.addEventListener('click',e=>{if(!e.target.closest('#dd')&&!e.target.closest('#top button')&&!e.target.closest('#av'))closeDd();if(!e.target.closest('#sw'))$('#sres').style.display='none'});
+function setTheme(t){try{t?localStorage.setItem('azore-theme',t):localStorage.removeItem('azore-theme')}catch(e){}if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;closeDd()}
+try{const t=localStorage.getItem('azore-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+function searchGo(q){const r=$('#sres');q=q.trim().toLowerCase();if(!q){r.style.display='none';return}
+ const res=S.res.filter(x=>x.n.toLowerCase().includes(q)).slice(0,6).map(x=>`<div onclick="go('res','${x.id}')"><span>${D[x.t].i} ${esc(x.n)}</span><small>${D[x.t].s} · ${esc(x.g)}</small></div>`);
+ const svc=Object.keys(SVC).filter(k=>k!='home'&&SVC[k][1].toLowerCase().includes(q)).slice(0,5).map(k=>`<div onclick="go('${k}')"><span>${SVC[k][0]} ${SVC[k][1]}</span><small>Service</small></div>`);
+ const org=[...S.rg.filter(g=>g.n.toLowerCase().includes(q)).slice(0,3).map(g=>`<div onclick="go('rg','rg:${g.n}')"><span>📦 ${esc(g.n)}</span><small>Resource group</small></div>`),...S.subs.filter(s=>s.name.toLowerCase().includes(q)).slice(0,2).map(s=>`<div onclick="go('sub','sub:${s.id}')"><span>🧾 ${esc(s.name)}</span><small>Subscription</small></div>`)];
+ r.innerHTML=(svc.length?'<h6>Services</h6>'+svc.join(''):'')+(res.length?'<h6>Resources</h6>'+res.join(''):'')+(org.length?'<h6>Resource groups & subscriptions</h6>'+org.join(''):'')+`<div onclick="FILT=${j(q)};go('all')"><span>Search all resources for “${esc(q)}”</span></div>`;r.style.display='block'}
+$('#q').oninput=e=>searchGo(e.target.value);
+document.addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();$('#q').focus()}});
+const _toast=toast;toast=function(m,b){_toast(m,b);pushNotif(m,b)};
+Object.assign(AC,{fav:(r,p,x)=>{S.fav=S.fav.includes(x)?S.fav.filter(k=>k!=x):[...S.fav,x]}});
+orgViews.svcs=()=>{const cats={};Object.keys(SVC).filter(k=>k!='home').forEach(k=>(cats[SVC[k][2]]=cats[SVC[k][2]]||[]).push(k));const order=['General','Compute','Containers','Web','Networking','Storage','Databases','Security','Identity','Management + governance','Other'];
+ return{cr:['All services'],t:'All services',sub:'Browse every service. Click ★ to pin it to your favorites.',body:order.filter(c=>cats[c]).map(c=>`<div class="sec" style="margin:0 0 12px"><h2>${c}</h2><div class="svg">${cats[c].map(k=>`<div onclick="go('${k}')"><span>${SVC[k][0]}</span><span>${SVC[k][1]}</span><span class="st ${S.fav.includes(k)?'on':''}" onclick="event.stopPropagation();A('fav','${k}')">${S.fav.includes(k)?'★':'☆'}</span></div>`).join('')}</div></div>`).join('')}};
+
+const TOPT=['ov','log','iam','tag'];
+function blade(tabs,fn){const top=tabs.filter(t=>TOPT.includes(t[0])),auto=tabs.filter(t=>t[0]=='exp'),mid=tabs.filter(t=>!TOPT.includes(t[0])&&t[0]!='exp'),hdr=tabs.some(t=>t[0]=='users')?'Manage':'Settings',it=([k,l])=>`<a class="${TAB==k?'on':''}" onclick="TAB='${k}';draw()">${l}</a>`;
+ return`<div class="bl"><div class="mn">${top.map(it).join('')}${mid.length?`<div class="mh">${hdr}</div>`+mid.map(it).join(''):''}${auto.length?'<div class="mh">Automation</div>'+auto.map(it).join(''):''}</div><div class="ct">${fn(TAB)}</div></div>`}
 function draw(){
- $('#nav').innerHTML=NAV.map(([k,l])=>`<a class="${V==k?'on':''}" onclick="go('${k}')">${l}</a>`).join('');$('#cursub').textContent='Subscription: '+((subById(S.cur)||{}).name||'')+'  ·  ';
+ $('#nav').innerHTML=navHtml();$('#cursub').textContent='Subscription: '+((subById(S.cur)||{}).name||'')+'  ·  ';
  let bl=false,cr=['Home'],t='',sub='',body='',r=V=='res'&&R(),rg=V=='rg'&&RGo(SEL.slice(3));
  if(V=='res'&&!r)V='home';
- if(V=='home'){t='Azure services';body=`<div class="g">${[['new','➕','Create a resource'],['rgs','📦','Resource groups'],['all','☰','All resources'],['sh','⌨','Cloud Shell'],['pol','📋','Policy'],['quota','📊','Usage + quotas'],['mgs','🗂','Management groups'],['subs','🧾','Subscriptions'],['aad','👥','Microsoft Entra ID']].map(([k,i,l])=>`<div class="c" onclick="go('${k}')"><big>${i}</big>${l}</div>`).join('')}</div><h3>Resources</h3><div class="g">${Object.keys(D).map(k=>`<div class="c" onclick="go('${k}')"><big>${S.res.filter(r=>r.t==k).length}</big>${D[k].p}</div>`).join('')}</div><h3>Recent</h3>${rtable(S.res.slice(-6).reverse())}`}
+ if(V=='home'){t='Welcome to Microsoft Azore';sub=`Signed in as ${esc(USER)} · ${esc(S.org.tenant.name)}`;const tile=(ic,l,js,c)=>`<div class="tile" onclick="${js}"><div class="ti" ${c?`style="background:${c};color:#fff"`:''}>${ic}</div><span>${l}</span></div>`,go1=(k)=>tile(SVC[k][0],SVC[k][1],`go('${k}')`),mine=S.res.filter(x=>subOfRg(x.g)==S.cur||true);
+ body=`<div class="sec" style="margin:14px 0"><h2>Azure services</h2><div class="tiles">${tile('➕','Create a resource',"NT='';NG='';go('new')",'#0078d4')}${['vm','st','sql','app','kv','cosmos','acr','vn'].map(go1).join('')}${tile('→','More services',"go('svcs')")}</div></div>
+ <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px"><div class="sec" style="margin:0"><h2>Recent resources</h2>${S.res.length?rtable(S.res.slice(-8).reverse()):`<p style="color:var(--m)">No resources yet. <a class="l" onclick="NT='';NG='';go('new')">Create a resource</a>${typeof loadSample=='function'?' or <a class="l" onclick="loadSample()">load the sample environment</a>':''}.</p>`}</div>
+ <div class="sec" style="margin:0"><h2>Your environment</h2>${es({Subscriptions:S.subs.length,'Management groups':S.mgs.length,'Resource groups':S.rg.length,Resources:S.res.length,Users:S.dir.users.length,'Current subscription':esc((subById(S.cur)||{}).name||'')})}</div></div>
+ <div class="sec" style="margin:14px 0"><h2>Navigate</h2><div class="tiles">${['subs','rgs','all','mgs','aad'].map(go1).join('')}</div></div>
+ <div class="sec" style="margin:0"><h2>Tools</h2><div class="tiles">${tile('⌨','Cloud Shell',"toggleShell(true)")}${['pol','quota','log','kvd'].map(go1).join('')}</div></div>`}
  else if(V=='rgs'){cr.push('Resource groups');t='Resource groups';sub='All subscriptions in this tenant';body=`<div class="tb"><input id="gn" placeholder="rg-<workload>-<env>-<region>-001"><select id="gs">${S.subs.map(s=>`<option value="${s.id}" ${s.id==S.cur?'selected':''}>${esc(s.name)}${s.state!='Enabled'?' ('+s.state+')':''}</option>`).join('')}</select><select id="gl">${LOC.map(l=>`<option>${l}</option>`).join('')}</select><input id="gt" placeholder="tags: env=dev,owner=abish">${B('+ Create',"A('nrg')",'pr')}</div>`+tbl(['Name','Subscription','Location','Resources','Tags',''],S.rg.map(g=>`<tr class="k"><td class="l" onclick="go('rg','rg:${g.n}')">📦 ${esc(g.n)}</td><td>${esc((subById(g.sub)||{}).name||'')}</td><td>${g.l}</td><td>${S.res.filter(r=>r.g==g.n).length}</td><td>${tagStr(g.tags)}</td><td>${B('Delete',`A('delrg',${j(g.n)})`,'dg')}</td></tr>`))}
  else if(rg){cr.push('Resource groups',rg.n);t=rg.n;sub='Resource group';body=blade(TABS._.filter(x=>x[0]!='prop'),x=>{
-  if(x=='ov')return`<div class="tb">${B('+ Create',`NG='${rg.n}';NT='';go('new')`,'pr')}${B('Delete resource group',`A('delrg',${j(rg.n)})`,'dg')}</div>`+es({Subscription:esc((subById(rg.sub)||{}).name||''),'Subscription ID':rg.sub,Location:rg.l,Tags:tagStr(rg.tags)})+'<h3>Resources</h3>'+rtable(S.res.filter(r=>r.g==rg.n));
+  if(x=='ov')return`<div class="tb">${B('+ Create',`NG='${rg.n}';NT='';go('new')`,'pr')}${B('⟳ Refresh',"draw()")}${B('Delete resource group',`A('delrg',${j(rg.n)})`,'dg')}</div>`+ess({Subscription:esc((subById(rg.sub)||{}).name||''),'Subscription ID':rg.sub},{Location:rg.l,Tags:tagStr(rg.tags)})+'<h3>Resources</h3>'+rtable(S.res.filter(r=>r.g==rg.n));
   if(x=='lock')return lockT(rg);if(x=='log')return logT(rg.n);if(x=='iam')return iamT(rg);if(x=='exp')return`<pre>${esc(tpl(S.res.filter(r=>r.g==rg.n)))}</pre>`;return tagT(rg)})}
  else if(V=='all'||D[V]){const ty=D[V]?V:'';cr.push(ty?D[ty].p:'All resources');t=ty?D[ty].p:'All resources';sub='Azore Subscription 1';window.flt=()=>S.res.filter(r=>(!ty||r.t==ty)&&r.n.toLowerCase().includes(FILT.toLowerCase()));
-  body=`<div class="tb">${B('+ Create',`NT='${ty}';NG='';go('new')`,'pr')}${ty?'':`<input id="fl" value="${esc(FILT)}" placeholder="Filter by name…" oninput="FILT=this.value;$('#lst').innerHTML=rtable(flt())">`}</div><div id="lst">${rtable(flt())}</div>`}
+  body=`<div class="tb">${B('+ Create',`NT='${ty}';NG='';go('new')`,'pr')}${B('⟳ Refresh',"draw()")}${ty?'':`<input id="fl" value="${esc(FILT)}" placeholder="Filter by name…" oninput="FILT=this.value;$('#lst').innerHTML=rtable(flt())">`}</div><div id="lst">${rtable(flt())}</div>`}
  else if(r){cr.push('Resource groups',`<a onclick="go('rg','rg:${r.g}')">${esc(r.g)}</a>`,r.n);t=r.n;sub=D[r.t].s;body=blade([...TABS._,...TABS[r.t],['prop','Properties']],x=>tab(r,x))}
  else if(orgViews[V]){const o=orgViews[V]();cr.push(...o.cr);t=o.t;sub=o.sub;body=o.body;bl=!!o.blade}
  else if(V=='new')return newForm();
@@ -1102,7 +1169,8 @@ function draw(){
  else if(V=='kvd'){cr.push('Deleted key vaults');t='Deleted key vaults';sub='Soft-deleted vaults keep their name reserved until recovered or purged';body=tbl(['Name','Resource group','Location','Purge protection','Deleted',''],S.kvd.map(x=>`<tr><td>${esc(x.r.n)}</td><td>${esc(x.r.g)}</td><td>${x.r.l}</td><td>${x.r.p.purgeProt?'Enabled':'Disabled'}</td><td>${new Date(x.at).toLocaleString()}</td><td>${B('Recover',`A('kvrec',${j(x.r.n)})`,'pr')}${B('Purge',`A('kvpurge',${j(x.r.n)})`,'dg')}</td></tr>`))}
  else if(V=='log'){cr.push('Activity log');t='Activity log';body=logT('')}
  else if(V=='sh'){cr.push('Cloud Shell');t='Cloud Shell';body=`<pre id="out">${esc(SH.join('\n'))}</pre><input id="ci" placeholder="az group list -o table" autocomplete="off">`}
- $('#main').innerHTML=`<div class="cr">${cr.join('<span>›</span>')}</div><div class="hd"><h1>${esc(t)}</h1><small>${sub}</small></div>${r||rg||bl?body:`<div class="ct">${body}</div>`}`;
+ const ico=r?D[r.t].i:rg?'📦':V=='mg'?'🗂':V=='sub'?'🧾':(SVC[V]||['☁'])[0],starH=(SVC[V]&&!r&&!rg)?` <span class="star ${S.fav.includes(V)?'on':''}" onclick="A('fav','${V}')" title="Pin to favorites">★</span>`:'';
+ $('#main').innerHTML=`<div class="cr">${cr.map((c,i)=>i?c:'<a onclick="go(\'home\')">Home</a>').join('<span>›</span>')}</div><div class="hd"><div class="ico">${ico}</div><div><h1>${esc(t)}${starH}</h1><small>${sub}</small></div></div>${r||rg||bl?body:`<div class="ct">${body}</div>`}`;
  if(V=='sh'){const i=$('#ci');i.focus();$('#out').scrollTop=1e9;i.onkeydown=e=>{if(e.key=='Enter'){const v=i.value;if(v.trim()=='clear')SH=[];else SH.push('$ '+v,cli(v));HI.push(v);hp=HI.length;draw()}else if(e.key=='ArrowUp'&&hp>0)i.value=HI[--hp];else if(e.key=='ArrowDown')i.value=HI[++hp]||''}}}
 function newForm(){
  const o=a=>a.map(x=>`<option>${x}</option>`).join(''),ty=NT||'vm',vnOf=g=>S.res.filter(r=>r.t=='vn'&&r.g==g).map(r=>r.n),G=NG||S.rg[0]?.n;
@@ -1122,7 +1190,7 @@ function newForm(){
  pe:`<label>Virtual network (same region)</label><select id="x1">${o(vnOf(G))}</select><label>Subnet (blank = first)</label><input id="x2"><label>Target resource</label><select id="x3">${S.res.filter(r=>GID[r.t]).map(r=>`<option value="${r.t}|${r.n}">${D[r.t].s}: ${r.n}</option>`).join('')}</select><label>Target sub-resource (blob, file, queue, table, dfs, web, vault, sites; blank = default)</label><input id="x4">`}[ty]}
  <label>Tags (name=value, comma separated)</label><input id="ftg" placeholder="env=dev,owner=abish">
  <p id="rv"></p>${B('Review + create',"review()",'pr')} ${B('Cancel',"go('home')")}</div></div>`;
- $('#nav').innerHTML=NAV.map(([k,l])=>`<a class="${k=='new'?'on':''}" onclick="go('${k}')">${l}</a>`).join('')}
+ $('#nav').innerHTML=navHtml()}
 function formOp(){const t=$('#ft').value,x=i=>$('#x'+i)?.value,v3=(x(3)||'').split('|');return{t,n:$('#fn').value.trim(),g:$('#fg').value,op:{vm:{image:x(1),size:x(2),user:x(3),vnet:x(4),pip:x(5)},st:{sku:x(1)+'_'+x(2)},vn:{space:x(1),sn:x(2),sp:x(3)},kv:{sku:x(1)},app:{rt:x(1),sku:x(2),asp:x(3)},asp:{sku:x(1),os:x(2),inst:x(3)},nic:{vnet:x(1),subnet:x(2),nsg:x(3),pip:x(4)},pip:{},nsg:{},sql:{login:x(1),pwd:x(2)},cosmos:{api:x(1),serverless:x(2)=='Serverless',free:x(3)=='Apply'},pe:{vnet:x(1),subnet:x(2),ttype:v3[0],target:v3[1],group:x(4)}}[t]}}
 function review(){const{t,n,g,op}=formOp(),bak=JSON.stringify(S),e=mk(t,n,g,$('#fr').value,op,tags($('#ftg').value));S=JSON.parse(bak);save();
  if(e){$('#rv').innerHTML=`<span class="er">✖ Validation failed: ${esc(e)}</span>`;return}
@@ -1131,7 +1199,7 @@ function doCreate(){const{t,n,g,op}=formOp(),m=mk(t,n,g,$('#fr').value,op,tags($
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='azore-state.json';a.click()}
 function imp(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x.rg||!x.res)throw 0;S=x;S.polLoc=S.polLoc||[];S.polTag=S.polTag||'';S.kvd=S.kvd||[];orgInit();save();go('home');toast('State imported')}catch(e){toast('That is not a valid Azore state file',1)}};rd.readAsText(f)}
 function rst(){if(confirm('Reset Azore to an empty subscription?')){S={rg:[{n:'rg-demo-uaen-001',l:'uaenorth',tags:{env:'dev'}}],res:[],log:[],iam:[],pol:true,polLoc:[],polTag:'',kvd:[]};orgInit();save();go('home')}}
-$('#q').onkeydown=e=>{if(e.key=='Enter'){FILT=e.target.value;go('all')}};
+$('#q').onkeydown=e=>{if(e.key=='Enter'){FILT=e.target.value;$('#sres').style.display='none';go('all')}};
 setInterval(()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');let ch=0;S.res.forEach(r=>{if(r.t=='vm'&&r.p.shutdown.on&&r.p.shutdown.time==hm&&r.p.state=='Running'&&r.sd!=hm+d.getDate()){r.sd=hm+d.getDate();r.p.state='Deallocated';log(`Auto-shutdown deallocated VM '${r.n}'`,r.n,r.g);ch=1}});if(ch){save();toast('Auto-shutdown ran');draw()}},20000);
 draw();
 
